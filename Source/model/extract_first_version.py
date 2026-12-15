@@ -1,5 +1,8 @@
 """Save the first dashboard's supply sites and trigger scores as JSON.
 
+alloc holds the full site choice for two example weeks. sites holds each
+division's three "most people" picks, which do not change from week to week.
+
 The first version of the page (commit 2af90d1) carried its results inside
 index.html. Its training code is not in this repository, so the numbers are
 copied as published rather than recomputed.
@@ -15,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 COMMIT = "2af90d1"
 OUT = ROOT / "data" / "processed" / "first_version.json"
-KEEP = ("alloc", "perf", "lit", "cov")
+KEEP = ("alloc", "sites", "perf", "lit", "cov")
 
 
 def main() -> None:
