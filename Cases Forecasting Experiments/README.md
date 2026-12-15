@@ -1,10 +1,13 @@
-# Cases Forecasting Experiment
+# Forecasting Cases (Experiment)
 
-## Introduction
+## Intro
 
-This directory contains exploratory dengue case forecasting experiments developed for the Bangladesh Dengue Early Alert System. The experiments investigate whether weekly patient counts can be forecast to support early-warning decisions across Bangladesh's divisions. They compare a naive baseline, SARIMAX and XGBoost for Dhaka, and evaluate a pooled XGBoost model trained on data from all eight divisions against the Dhaka-specific model.
+This directory contains exploratory dengue case-forecasting experiments developed for the **Bangladesh Dengue Early Alert System**. *The experiments investigate whether weekly patient counts can be forecast to support early-warning decisions across Bangladesh's divisions.* They compare: 
+- a naive baseline
+- SARIMAX and XGBoost for Dhaka
+- and evaluate a pooled XGBoost model trained on data from all eight divisions against the Dhaka-specific model.
 
-These experiments document the evaluation of alternative methods for forecasting dengue patient counts and supporting early-warning decisions. The observed model performance was insufficient to recommend moving forward with the tested forecasting approaches as a replacement for the current alerting method.
+These experiments document & evaluate the alternative methods for forecasting dengue patient counts and supporting early-warning decisions. The observed model performance was insufficient to recommend moving forward with the tested forecasting approaches as a replacement for the current alerting method.
 
 The team will continue supporting the established logistic regression alerting system as a simpler estimation approach. As more surveillance and weather data become available, the forecasting methods documented here can be revisited, refined and evaluated against the existing system using consistent temporal validation, holdout evaluation and operational alert metrics.
 
@@ -28,7 +31,7 @@ Create and activate a virtual environment (reuse an existing project environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r "Cases Forecasting Experiments/requirements.txt"
 ```
 
 If activation is blocked by PowerShell policy, commands can instead be run using `.\.venv\Scripts\python.exe` directly. Ensure the notebook kernel is available:
@@ -48,22 +51,22 @@ import sys
 cwd = Path.cwd().resolve()
 REPO_ROOT = next(
     (p for p in (cwd, *cwd.parents)
-     if (p / 'requirements.txt').is_file()
+     if (p / 'README.md').is_file()
      and (p / 'data' / 'raw' / 'cases').is_dir()
-     and (p / 'Cases Forecasting Experiment').is_dir()),
+     and (p / 'Cases Forecasting Experiments').is_dir()),
     None,
 )
 if REPO_ROOT is None:
     raise FileNotFoundError('Open the notebook from within the project repository.')
 
-EXPERIMENT_ROOT = REPO_ROOT / 'Cases Forecasting Experiment'
+EXPERIMENT_ROOT = REPO_ROOT / 'Cases Forecasting Experiments'
 RAW_CASES_DIR = REPO_ROOT / 'data' / 'raw' / 'cases'
 GEO_DIR = REPO_ROOT / 'data' / 'raw' / 'geo'
 PROCESSED_DIR = REPO_ROOT / 'data' / 'processed'
-WEEKLY_CASES_PATH = PROCESSED_DIR / 'weekly_cases_complete.csv'
+WEEKLY_CASES_PATH = REPO_ROOT / 'data' / 'raw' / 'processes' / 'weekly_dengue_cases.csv'
 SRC_DIR = EXPERIMENT_ROOT / 'src'
 OUTPUT_DIR = EXPERIMENT_ROOT / 'notebooks' / 'outputs'
-DHAKA_OUTPUT_DIR = OUTPUT_DIR / 'dhaka_model_comparison'
+DHAKA_OUTPUT_DIR = OUTPUT_DIR / 'dhaka_model_comparisons'
 GLOBAL_OUTPUT_DIR = OUTPUT_DIR / 'global_forecasting'
 
 for directory in (PROCESSED_DIR, DHAKA_OUTPUT_DIR, GLOBAL_OUTPUT_DIR):
@@ -77,6 +80,8 @@ print('Weekly input:', WEEKLY_CASES_PATH)
 ```
 
 This setup works when the kernel starts in the repository root or any of its descendant directories. It also makes local modules such as `dengue_data_preparation`, `dengue_features` and `dengue_validation` importable without copying them into the notebooks directory.
+
+The `src` folder that holds those modules is not in the repository yet, so notebook 02 will stop at its imports until it is added.
 
 ### Reading source data
 
