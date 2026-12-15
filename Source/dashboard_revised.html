@@ -100,6 +100,13 @@ footer{color:var(--muted);font-size:13px;line-height:1.55;margin-top:8px;padding
 footer p{margin:0 0 10px}
 #loading{white-space:pre-wrap;color:var(--muted);border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--sheet)}
 #err{color:#a33b24}
+.weekpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.prio{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.prio span{font-size:13px;color:var(--muted);font-weight:650}
+.tw{overflow-x:auto}
+tr.hl td{background:var(--stat);font-weight:650}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 28px;margin-top:8px}
+.about h3{font-size:16px;margin:12px 0 4px;font-weight:700}
 </style>
 </head>
 <body>
@@ -159,15 +166,35 @@ footer p{margin:0 0 10px}
         <p class="note" id="fazly"></p>
       </section>
     </div>
+    <section class="sheet" id="alloc" hidden></section>
     <section class="sheet" id="modelCard" hidden>
       <p class="kicker">Evidence</p>
       <h2>How the chance was checked</h2>
       <p class="note" id="modelNote"></p>
       <div id="modelTable"></div>
     </section>
+    <section class="sheet" id="perfCard" hidden>
+      <p class="kicker">First version of the forecast</p>
+      <h2>How well did the trigger work? (4 weeks ahead, trained on earlier seasons only)</h2>
+      <p class="note">These scores come from the first version of this dashboard, which counted 19 onsets. The current scores, with 21 onsets, are in the evidence section above.</p>
+      <div id="perf" class="tw"></div>
+      <p class="note" id="litNote"></p>
+    </section>
+    <section class="sheet">
+      <p class="kicker">Background</p>
+      <h2>What a warning means, and how it runs</h2>
+      <div class="about">
+        <div><h3>The threshold</h3><p class="note">Each division's action threshold is 1.5 × the median admissions for the same month in earlier years, as a weekly rate, and at least 20 a week. Crossing it means cases are unusually high <em>for the time of year</em>. It does not mean hospitals are overwhelmed.</p></div>
+        <div><h3>What the warning is for</h3><p class="note">In Sri Lanka's protocol, funding is released when cases actually cross the threshold. This tool warns when crossing is likely within the next weeks (a median of 3 weeks earlier in the backtest), so early actions can start before the peak: stocking IV saline at the suggested hospitals, clearing breeding sites and getting the word out. Bangladesh has no such protocol yet; this shows how one could work.</p></div>
+        <div><h3>Why weather is not an input</h3><p class="note">Rain mostly marks the season, and the threshold and calendar already carry that. Admissions in recent weeks carry the rest. In the backtest, adding rainfall, temperature and humidity did not improve forecasts 2–6 weeks ahead.</p></div>
+        <div><h3>How it updates</h3><p class="note">The weekly loop is built: every day it saves the new DGHS report (they disappear from the site), and every Monday it reruns the model, republishes this page and emails subscribers. One email goes out when a division reaches <b>warning</b> and one when it crosses, April to December only; a division stands down after 4 calm weeks. If reports stop arriving, divisions show <b>unknown: feed stopped</b> and the maintainers are emailed. It is not running live yet: no DGHS reports are reachable after 3 September 2026, and 2026 reports wait until the model is frozen for the locked test.</p></div>
+        <div><h3>Hospital list</h3><p class="note">557 public hospitals with beds from DGHS's hospital list. Checking it against DGHS's 2019 facility lists found 7 general hospitals missing. Six are now added by hand: Dhaka Medical College (2,600 beds), Shaheed Suhrawardy (850), Narayanganj 300 Bed, Shaheed Ahsan Ullah Master in Tongi (250), Kuwait-Bangladesh Friendship (200) and Saidpur 100 Bed. The seventh, in Savar, has no published bed count. A duplicate Mugda entry was removed, and four medical college hospitals were moved to their exact OpenStreetMap locations. Beds are official counts, not beds in use.</p></div>
+      </div>
+    </section>
     <footer>
       <p id="popLine"></p>
-      <p id="modelFoot">Lower and Normal use the admissions model in <code>code/model/fit_district_alert.py</code>. Higher uses the division-adjusted model. Both are trained only on earlier seasons of the district hospital file (Saha and Sahajee Prachi, 2026, CC BY 4.0, doi:10.17632/xmkrm5mpjt.1). Predicted admissions and saline come from the negative binomial. Counts are admissions at the hospital of treatment, not the patient’s home division. The three-hospital supply list needs bed counts, which are not in these files, so this page does not show it.</p>
+      <p id="modelFoot">Lower and Normal use the admissions model in <code>Source/model/fit_district_alert.py</code>. Higher uses the division-adjusted model. Both are trained only on earlier seasons of the district hospital file (Saha and Sahajee Prachi, 2026, CC BY 4.0, doi:10.17632/xmkrm5mpjt.1). Predicted admissions and saline come from the negative binomial. Counts are admissions at the hospital of treatment, not the patient’s home division. The supply sites and the first trigger scores are copied from the first version of this dashboard.</p>
+      <p>Data: DGHS daily admissions by division via Kaggle (2022–Oct 2025); Mendeley monthly by division (2020–2021 and Nov–Dec 2025); OpenDengue V1.3 national series; Open-Meteo ERA5 weather at division headquarters; WorldPop 2020 1 km population; Malaria Atlas Project 2020 motorized friction surface; OpenStreetMap health facilities via HDX (ODbL); HDX COD-AB boundaries. Threshold rule adapted from the Sri Lanka Red Cross Society's simplified Early Action Protocol for dengue (IFRC, 2025). Site choice follows the location-allocation design of Lippi et al., Int J Health Geogr 2020. Public hospitals and beds: DGHS Hospital Services list (hospitaldghs.gov.bd), with additions from DGHS facility lists, hospital sites and press reports. Saline: 2.5 L per admitted patient a day (Health Services Division planning figure, reported by TBS, 2024) and a 4.9-day average stay (PLOS Neglected Tropical Diseases, 2022).</p>
     </footer>
   </div>
 </div>
@@ -189,7 +216,8 @@ const NS = "http://www.w3.org/2000/svg";
 const tip = document.getElementById("tip");
 let S = null;
 let MODEL = null;
-let state = {i: 0, div: "Khulna", unit: "rate", conf: "normal"};
+let FIRST = null;
+let state = {i: 0, div: "Khulna", unit: "rate", conf: "normal", scen: "population"};
 let heatBuilt = false;
 let mapPaths = null;
 
@@ -720,7 +748,56 @@ function fillModelCard(){
     + rel.map(r => "<tr><td>" + Math.round(r.from * 100) + "–" + Math.round(r.to * 100) + "%</td><td class=\"n\">" + r.forecasts + "</td><td class=\"n\">" + pct(r.mean_chance) + "</td><td class=\"n\">" + pct(r.happened) + "</td></tr>").join("")
     + "</tbody></table></div>"
     + groups.map(g => '<p class="note"><b>' + g.label + ".</b> " + g.districts.join(", ") + ".</p>").join("")
-    + '<p class="note">False-alarm seasons for the admissions fit: ' + (m.cases.false_alarm_seasons || []).join(", ") + ". Missed onsets: " + (m.cases.misses || []).join(", ") + ". Rebuild after the district file changes with <code>python code/model/fit_district_alert.py</code>.</p>";
+    + '<p class="note">False-alarm seasons for the admissions fit: ' + (m.cases.false_alarm_seasons || []).join(", ") + ". Missed onsets: " + (m.cases.misses || []).join(", ") + ". Rebuild after the district file changes with <code>python Source/model/fit_district_alert.py</code>.</p>";
+}
+function drawAlloc(){
+  const host = $("#alloc");
+  if(!FIRST || !FIRST.alloc){host.hidden = true; return;}
+  host.hidden = false;
+  const wk = S.weeks[state.i], A = FIRST.alloc[wk], cov = FIRST.cov;
+  const weeks = Object.keys(FIRST.alloc).filter(w => S.weeks.includes(w));
+  const kicker = '<p class="kicker">Supplies</p>';
+  if(!A){
+    host.innerHTML = kicker + "<h2>Where to pre-position supplies</h2>"
+      + '<p class="note">Site choice is worked out for two example weeks. In each, at least one division was warned before it crossed its threshold.</p>'
+      + '<div class="weekpick">' + weeks.map(w => '<button type="button" data-w="' + w + '">' + fdate(w) + "</button>").join("") + "</div>";
+    host.querySelectorAll("button[data-w]").forEach(b => b.onclick = () => {state.i = S.weeks.indexOf(b.dataset.w); render();});
+    return;
+  }
+  const scen = state.scen;
+  const btn = (s, label) => '<button type="button" data-s="' + s + '" aria-pressed="' + (scen === s) + '">' + label + "</button>";
+  let h = kicker + "<h2>Where to pre-position supplies, week of " + fdate(wk) + "</h2>"
+    + '<p class="note">Warned before crossing: <b>' + A.fired.join(", ") + "</b>. The tool picks 3 existing public hospitals that reach the most people within " + cov + " minutes by road (greedy maximal covering).</p>"
+    + '<div class="prio" role="group" aria-label="Priority"><span>Priority:</span>'
+    + btn("population", "Most people") + btn("underserved", "Farthest from a hospital first") + btn("capacity", "Enough beds for the people reached") + "</div>"
+    + '<div class="tw"><table><thead><tr><th>Division</th><th class="n">#</th><th>Facility</th><th class="n">Beds</th><th class="n">People in division within ' + cov + " min</th></tr></thead><tbody>"
+    + A.sites.filter(s => s.scenario === scen).map(s => "<tr><td>" + s.division + '</td><td class="n">' + s.rank + "</td><td>" + s.facility + '</td><td class="n">' + (s.beds == null ? "–" : fmt(s.beds)) + '</td><td class="n">' + fmt(s.pop_within_60min) + "</td></tr>").join("")
+    + "</tbody></table></div>"
+    + '<p class="note">Share of each division\'s people within reach of the 3 picks: ' + A.fired.map(d => d + " " + pct(A.share[scen + ":" + d] || 0)).join(" · ")
+    + ". Candidates are " + fmt(A.n) + " public hospitals: DGHS's bed list plus 6 missing hospitals added by hand. The capacity option credits each hospital with at most its beds × the national people-per-public-bed ratio. Travel time assumes motor vehicles on the 2020 road network.</p>";
+  if(A.saline){
+    const b = A.basis;
+    h += '<div class="block"><h3>IV saline to have ready</h3><div class="tw"><table><thead><tr><th>Division</th><th class="n">At the threshold (floor)</th><th class="n">At a typical past peak</th></tr></thead><tbody>'
+      + A.fired.map(d => {
+        const s = A.saline[d];
+        const lw = (l, a) => fmt(l) + ' L/week <span class="note">(' + fmt(a) + " admissions a week)</span>";
+        return "<tr><td>" + d + '</td><td class="n">' + lw(s.floor_l_week, s.threshold) + '</td><td class="n">' + (s.peak_l_week == null ? "–" : lw(s.peak_l_week, s.past_peak)) + "</td></tr>";
+      }).join("")
+      + '</tbody></table></div><p class="note">Litres a week = weekly admissions × ' + b.stay_days + "-day average stay × " + b.l_per_patient_day + " L per patient a day. The floor uses the action threshold 4 weeks ahead; the planning level uses the median peak week of earlier seasons. In 2023, saline ran short and prices rose four- to fivefold at the peak.</p></div>";
+  }
+  host.innerHTML = h;
+  host.querySelectorAll("button[data-s]").forEach(b => b.onclick = () => {state.scen = b.dataset.s; drawAlloc();});
+}
+function drawPerf(){
+  const host = $("#perfCard");
+  if(!FIRST || !FIRST.perf){host.hidden = true; return;}
+  host.hidden = false;
+  const names = {seasonal: "Seasonal pattern only", weather_only: "Weather only", cases_only: "Recent cases (used on the map)", cases_weather: "Recent cases + weather", sri_lanka_rule_as_forecast: "Sri Lanka rule (today's state carried forward)"};
+  $("#perf").innerHTML = '<table><thead><tr><th>Method</th><th class="n">Brier score (lower is better)</th><th class="n">Skill vs seasonal</th><th class="n">Onsets warned</th><th class="n">Missed</th><th class="n">False alarms</th><th class="n">Median warning</th></tr></thead><tbody>'
+    + FIRST.perf.map(p => '<tr class="' + (p.model === "cases_only" ? "hl" : "") + '"><td>' + (names[p.model] || p.model) + '</td><td class="n">' + p.brier.toFixed(3) + '</td><td class="n">' + (p.skill >= 0 ? "+" : "−") + Math.abs(p.skill).toFixed(2) + '</td><td class="n">' + p.hit + '</td><td class="n">' + p.miss + '</td><td class="n">' + p.fa + '</td><td class="n">' + (p.lead == null ? "–" : p.lead + " wk") + "</td></tr>").join("")
+    + "</tbody></table>";
+  const L = FIRST.lit;
+  $("#litNote").innerHTML = 'Tested on 2023–2025 (2022 has no earlier season to train on). "Warned" means the forecast passed 50% in the 12 weeks before an onset. <b>The Sri Lanka rule as written, 1.5× the monthly <i>mean</i>, breaks here:</b> it first fires in January–March in ' + L.first_fire_in_jan_to_mar + " of " + L.division_seasons + " division-seasons, and after the 2023 outbreak raised the mean it never fires in August–October 2025 in " + L.never_fires_aug_to_oct_2025.join(", ") + ". The map uses 1.5× the <i>median</i> of earlier years instead.";
 }
 function drawDetail(){
   const div = state.div, r = S.rows[div], i = state.i;
@@ -845,7 +922,9 @@ function render(){
   drawMap();
   drawDetail();
   drawNational();
+  drawAlloc();
   fillModelCard();
+  drawPerf();
 }
 function initControls(){
   const sel = $("#divSel");
@@ -872,6 +951,7 @@ async function main(){
   try{
     if(location.protocol === "file:") throw new Error("This page was opened as a file. Start the local server and open http://127.0.0.1:8765/code/dashboard_revised.html so the browser is allowed to read data/raw.");
     const forecastPromise = fetch("../data/processed/district_forecast.json").then(r => r.ok ? r.json() : null).catch(() => null);
+    const firstPromise = fetch("../data/processed/first_version.json").then(r => r.ok ? r.json() : null).catch(() => null);
     const dailyBuf = await fetchBuf(FILES.daily, "daily division admissions");
     const monthlyBuf = await fetchBuf(FILES.monthly, "monthly division file");
     const odBuf = await fetchBuf(FILES.national, "OpenDengue national series");
@@ -887,6 +967,7 @@ async function main(){
     const geo = JSON.parse(new TextDecoder("utf-8").decode(geoBuf));
     const pop = await divisionPop(geo, popBuf);
     MODEL = await forecastPromise;
+    FIRST = await firstPromise;
     S = assemble(dailyRows, monthlyRows, odRows, fazRows, geo, pop);
     document.getElementById("loading").hidden = true;
     document.getElementById("app").hidden = false;
