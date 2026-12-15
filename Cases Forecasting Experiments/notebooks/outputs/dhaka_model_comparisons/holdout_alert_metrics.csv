@@ -1,0 +1,4 @@
+model,TP,FP,FN,TN,precision,recall,F1
+Naive,0,0,0,37,,,
+SARIMAX,0,0,0,37,,,
+XGBoost,0,11,0,26,0.0,,0.0
