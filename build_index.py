@@ -12,7 +12,6 @@ CANDIDATES = (
     ROOT / "Source" / "dashboard_revised.html",
     ROOT / "code" / "dashboard_revised.html",
 )
-SITE = "https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/"
 
 
 def main() -> None:
@@ -22,7 +21,6 @@ def main() -> None:
     text = src.read_text(encoding="utf-8")
     text = text.replace("../vendor/", "vendor/")
     text = text.replace("../data/", "data/")
-    text = text.replace("http://127.0.0.1:8765/code/dashboard_revised.html", SITE)
     out = ROOT / "index.html"
     out.write_text(text, encoding="utf-8", newline="\n")
     print(f"Wrote {out.name} from {src.relative_to(ROOT)}")
