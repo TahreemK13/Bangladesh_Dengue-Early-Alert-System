@@ -10,7 +10,10 @@ grouped by when their season rises. Weather is not used.
 
 A season is scored only with a model trained on earlier seasons. A training
 label that would fall in the next season is dropped. 2026 is scored after
-those choices.
+those choices. Later years are forecast the same way but are not scored.
+
+Daily division totals read from new DGHS reports (data/live/division_daily.csv,
+written by Source/live/fetch_dghs.py) extend the district file once it ends.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "data" / "raw" / "cases" / "dengue_district_daily_2022_2026.csv"
 KAGGLE = ROOT / "data" / "raw" / "cases" / "kaggle_daily_division_2022_2025.csv"
+LIVE = ROOT / "data" / "live" / "division_daily.csv"
 OUT = ROOT / "data" / "processed" / "district_forecast.json"
 
 FLOOR = 20
@@ -75,6 +79,43 @@ def thresholds_for(weeks: pd.Series, division: str, rates: pd.DataFrame) -> np.n
         base = float(prior.median()) if len(prior) else 0.0
         out[i] = float(max(FLOOR, int(round(1.5 * base))))
     return out
+
+
+def mean_line_for(weeks: pd.Series, division: str, rates: pd.DataFrame) -> np.ndarray:
+    """The Sri Lanka rule as written, 1.5 times the mean. Drawn for comparison only."""
+    hist = rates.loc[rates["division"] == division]
+    out = np.empty(len(weeks), dtype=float)
+    for i, w in enumerate(weeks):
+        prior = hist.loc[(hist["month"] == w.month) & (hist["year"] < w.year), "rate"]
+        base = float(prior.mean()) if len(prior) else 0.0
+        out[i] = float(max(FLOOR, int(round(1.5 * base))))
+    return out
+
+
+def load_live(after: pd.Timestamp) -> pd.DataFrame:
+    """Division totals from DGHS reports dated after the district file ends."""
+    cols = ["division", "date", "new_total_24h", "cum_admitted"]
+    if not LIVE.exists():
+        return pd.DataFrame({c: pd.Series(dtype="datetime64[ns]" if c == "date" else float) for c in cols})
+    live = pd.read_csv(LIVE, parse_dates=["date"])
+    return live.loc[live["date"] > after, cols]
+
+
+def add_live_weeks(div: pd.DataFrame, daily: pd.DataFrame, live: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Add weeks that contain live days. Weeks made only of district rows are left as they were."""
+    if live.empty:
+        return div, daily
+    daily = pd.concat([daily, live[daily.columns]], ignore_index=True)
+    touched = set(monday_of(live["date"]))
+    part = daily.assign(monday=monday_of(daily["date"]))
+    part = part.loc[part["monday"].isin(touched)].dropna(subset=["new_total_24h"])
+    rows = []
+    for (division, monday), g in part.groupby(["division", "monday"]):
+        n = len(g)
+        cases = float(g["new_total_24h"].sum()) * 7.0 / n if n >= 6 else np.nan
+        rows.append({"division": division, "monday": monday, "cases": cases})
+    keep = div.loc[~div["monday"].isin(touched)]
+    return pd.concat([keep, pd.DataFrame(rows)], ignore_index=True), daily
 
 
 def load_weekly(frame: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -126,11 +167,14 @@ def load_weekly(frame: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.Dat
         df.groupby(["division", "date"], as_index=False)["new_total_24h"]
         .sum(min_count=1)
     )
+    if frame is None:
+        div, daily = add_live_weeks(div, daily, load_live(df["date"].max()))
     rates = weekly_rates(daily)
     frames = []
     for division, g in div.groupby("division"):
         g = g.sort_values("monday").copy()
         g["thr"] = thresholds_for(g["monday"], division, rates)
+        g["mean_line"] = mean_line_for(g["monday"], division, rates)
         frames.append(g)
     return pd.concat(frames, ignore_index=True), dist
 
@@ -170,6 +214,34 @@ def design(div: pd.DataFrame) -> pd.DataFrame:
         g["year"] = g["monday"].dt.year
         frames.append(g)
     return pd.concat(frames, ignore_index=True)
+
+
+def page_history() -> dict:
+    """Months, year totals and end dates for the dashboard. Missing days are counted, not filled."""
+    df = pd.read_csv(SRC, parse_dates=["date"])
+    end = df["date"].max()
+    daily = df.groupby(["division", "date"], as_index=False)["new_total_24h"].sum(min_count=1)
+    live = load_live(end)
+    if len(live):
+        daily = pd.concat([daily, live[daily.columns]], ignore_index=True)
+    daily = daily.dropna(subset=["new_total_24h"])
+    months: dict[str, dict] = {}
+    stamp = daily["date"].dt.strftime("%Y-%m")
+    for (division, ym), g in daily.groupby(["division", stamp]):
+        months.setdefault(division, {})[ym] = [int(g["new_total_24h"].sum()), int(len(g))]
+    # The running total since 1 January carries the admissions from days with no surviving report.
+    cum = df.dropna(subset=["cum_admitted"]).sort_values("date")
+    last = cum.groupby([cum["date"].dt.year, "region"])["cum_admitted"].last()
+    years = {int(y): int(v) for y, v in last.groupby(level=0).sum().items()}
+    for year, g in live.groupby(live["date"].dt.year):
+        years[int(year)] = int(g.loc[g["date"] == g["date"].max(), "cum_admitted"].sum())
+    return {
+        "months": months,
+        "year_totals": years,
+        "district_through": end.strftime("%Y-%m-%d"),
+        "data_through": daily["date"].max().strftime("%Y-%m-%d"),
+        "live_days": int(live["date"].nunique()),
+    }
 
 
 def add_division_adjustment(panel: pd.DataFrame) -> tuple[str, list[str]]:

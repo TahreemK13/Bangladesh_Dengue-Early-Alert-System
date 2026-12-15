@@ -467,7 +467,11 @@ def run(panel: pd.DataFrame, div: pd.DataFrame, dist: pd.DataFrame) -> None:
         SCORE_YEARS,
         STAY_DAYS,
         add_division_adjustment,
+        page_history,
     )
+
+    # Seasons after the 2026 check are forecast from all earlier seasons. They are not scored.
+    SCORE_YEARS = tuple(range(min(SCORE_YEARS), max(max(SCORE_YEARS), int(panel["year"].max())) + 1))
 
     reference, dummies = add_division_adjustment(panel)
     division_features = CASE_FEATURES + dummies
@@ -615,6 +619,7 @@ def run(panel: pd.DataFrame, div: pd.DataFrame, dist: pd.DataFrame) -> None:
         block = {key: blank.copy() for key in (
             "p2", "p4", "p6", "h2", "h4", "h6", "cut", "cut_low", "cut_high",
             "nb2", "nb4", "nb6", "pred2", "pred4", "pred6", "sal2", "sal4", "sal6",
+            "cases", "thr", "mean",
         )}
         for row in g.itertuples(index=False):
             i = week_index[row.monday]
@@ -629,9 +634,14 @@ def run(panel: pd.DataFrame, div: pd.DataFrame, dist: pd.DataFrame) -> None:
                 mu = getattr(row, f"mu{horizon}")
                 block[mkey][i] = _fnum(mu, 1)
                 block[skey][i] = None if not np.isfinite(mu) else int(round(float(mu) * per_admit))
+            block["cases"][i] = _fnum(row.cases, 1)
+            block["thr"][i] = _fnum(row.thr, 0)
+            block["mean"][i] = _fnum(row.mean_line, 0)
             block["cut"][i] = 0.5 if row.year >= 2023 else None
             block["cut_low"][i] = _fnum(row.cut_low, 2)
             block["cut_high"][i] = _fnum(row.cut_high, 2)
+        ordered = g.sort_values("monday").reset_index(drop=True)
+        block["onsets"] = [ordered["monday"][i].strftime("%Y-%m-%d") for i in onsets_of(ordered)]
         series[division] = block
 
     top = {name: {} for name in series}
@@ -695,6 +705,7 @@ def run(panel: pd.DataFrame, div: pd.DataFrame, dist: pd.DataFrame) -> None:
             "so false alarms stay at or under the threshold rule. A training label that falls in the next season is dropped. "
             "The count model uses the same lags, season, and division adjustment. 2026 is not used in those choices."
         ),
+        "history": page_history(),
         "weeks": week_s,
         "series": series,
         "top": top,
