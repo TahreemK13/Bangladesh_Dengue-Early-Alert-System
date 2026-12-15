@@ -1,44 +1,14 @@
 # Cases Forecasting Experiment
 
-## 1. Introduction
+## Introduction
 
 This directory contains exploratory dengue case forecasting experiments developed for the Bangladesh Dengue Early Alert System. The experiments investigate whether weekly patient counts can be forecast to support early-warning decisions across Bangladesh's divisions. They compare a naive baseline, SARIMAX and XGBoost for Dhaka, and evaluate a pooled XGBoost model trained on data from all eight divisions against the Dhaka-specific model.
 
 The notebooks, supporting Python modules and experimental outputs are isolated from the main application. Raw data and the completed weekly dataset are shared through the repository-level `data` directory. These experiments are research artifacts, not the production alerting pipeline.
 
-## 2. Directory structure
+The generated `weekly_dengue_cases.csv` is shown at its intended location; it was not present in the supplied directory listing. Do not overwrite the existing `weekly_dengue_cases.csv` unless explicitly agreed upon by the team.
 
-```text
-Bangladesh_Dengue-Early-Alert-System/
-├── index.html
-├── README.md
-├── requirements.txt
-├── data/
-│   ├── raw/
-│   │   ├── cases/
-│   │   └── geo/
-│   └── processed/
-│       ├── weekly_dengue_cases.csv
-│       └── weekly_cases_complete.csv   # generated forecasting input
-└── Cases Forecasting Experiment/
-    ├── README.md                       # this file
-    ├── notebooks/
-    │   ├── 00_source_inspection.ipynb
-    │   ├── 01_model_experimentation_Dhaka.ipynb
-    │   ├── 02_model_experimentation_global.ipynb
-    │   ├── 03_automation_test.ipynb
-    │   └── outputs/
-    │       ├── dhaka_model_comparison/
-    │       └── global_forecasting/
-    └── src/
-        ├── dengue_data_preparation.py
-        ├── dengue_features.py
-        └── dengue_validation.py
-```
-
-The generated `weekly_cases_complete.csv` is shown at its intended location; it was not present in the supplied directory listing. Do not overwrite the existing `weekly_dengue_cases.csv` unless explicitly agreed upon by the team.
-
-## 3. Environment setup
+## Environment setup
 
 The following commands assume Windows PowerShell and VS Code. Run them from the root of the main repository, not from this experiment folder.
 
@@ -63,10 +33,7 @@ If activation is blocked by PowerShell policy, commands can instead be run using
 ```powershell
 python -m pip install ipykernel
 ```
-
-Open the repository in VS Code, open a notebook and use **Select Kernel** to select the Python interpreter in `.venv`. The environment should include pandas, NumPy, matplotlib, scikit-learn, statsmodels and XGBoost, as required by the notebook imports. Install any missing dependencies in the same environment; do not change the shared requirements file without coordinating with the team.
-
-## 4. Configure portable file paths
+## Configure portable file paths
 
 Before running any notebook, replace machine-specific absolute paths (such as `C:\\Users\\...`) with paths derived from the repository structure. Add the following setup cell near the beginning of each notebook, before local module imports or file operations.
 
@@ -144,9 +111,7 @@ CSV files do not preserve pandas period dtypes. If a model expects a datetime in
 # global_model.save_model(str(GLOBAL_OUTPUT_DIR / 'global_xgboost.json'))
 ```
 
-Update all file-reading, file-writing and model-saving calls, including any paths embedded in helper functions. Avoid changing the working directory with `os.chdir()` to make hard-coded paths work.
-
-## 5. Notebook execution order
+## Notebook execution order
 
 Run each notebook from top to bottom using **Restart Kernel and Run All** after configuring its paths. Complete each required stage before moving to the next notebook.
 
@@ -155,7 +120,7 @@ Run each notebook from top to bottom using **Restart Kernel and Run All** after 
 | 1 | `00_source_inspection.ipynb` | Inspect source data, prepare weekly observations and generate the completed weekly forecasting dataset. |
 | 2 | `01_model_experimentation_Dhaka.ipynb` | Train, tune and evaluate the Dhaka-specific forecasting experiments, including naive, SARIMAX and XGBoost approaches. |
 | 3 | `02_model_experimentation_global.ipynb` | Train and evaluate the pooled XGBoost model using all divisions and compare its Dhaka performance with the local model. |
-| Optional | `03_automation_test.ipynb` | Test reusable pipeline components and experimental automation. |
+
 
 ### Step 1 — Generate the weekly forecasting dataset
 
@@ -200,11 +165,8 @@ Expected outputs include:
 - `model_comparison_validation.csv`, `model_comparison_holdout.csv`
 - `global_xgboost.json` and `model_metadata.json`
 
-### Step 4 — Optional automation testing
 
-Open `03_automation_test.ipynb` to explore reusable data preparation, feature engineering and validation components. This notebook is treated as an experimental test rather than a required prerequisite for reproducing the primary results.
-
-## 6. Reproducibility and troubleshooting
+## Reproducibility and troubleshooting
 
 | Issue | Suggested check |
 | --- | --- |
@@ -224,4 +186,3 @@ These experiments document the evaluation of alternative methods for forecasting
 
 The team will continue supporting the established logistic regression alerting system as a simpler estimation approach. As more surveillance and weather data become available, the forecasting methods documented here can be revisited, refined and evaluated against the existing system using consistent temporal validation, holdout evaluation and operational alert metrics.
 
-The notebooks, reusable modules and saved results provide a foundation for future research without introducing experimental dependencies into the current alerting application.
