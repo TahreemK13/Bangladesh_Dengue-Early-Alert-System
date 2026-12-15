@@ -1,0 +1,84 @@
+name: Pull DGHS reports
+
+# Off until the repository variable LIVE_FEED is set to "on" (Settings, Secrets and variables, Actions, Variables).
+# "Run workflow" on the Actions tab works at any time, so test it that way first.
+# Alert emails are sent only when the variable SEND_ALERTS is also "on".
+
+on:
+  schedule:
+    - cron: "23 14 * * *"   # 20:23 in Dhaka, after the evening release
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commits the new days and the forecast
+  actions: write    # starts the deploy, because a bot's commit does not
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' || vars.LIVE_FEED == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          python -m pip install -q -r Source/requirements.txt
+
+      - name: Test the report reader
+        run: python Source/live/tests/test_fetch_dghs.py
+
+      - name: Save new reports
+        run: python Source/live/fetch_dghs.py --keep reports
+
+      - name: Keep the PDFs for 90 days
+        if: hashFiles('reports/*.pdf') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dghs-reports-${{ github.run_id }}
+          path: reports/
+          retention-days: 90
+
+      - name: See whether a full forecast is due
+        id: due
+        run: |
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "fit=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Rerun the forecast
+        if: steps.due.outputs.fit == 'yes'
+        run: python Source/model/fit_district_alert.py
+
+      - name: Send alerts
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          MAINTAINER_TO: ${{ secrets.MAINTAINER_TO }}
+        run: python Source/live/send_alerts.py ${{ vars.SEND_ALERTS == 'on' && '--send' || '' }}
+
+      - name: Commit and republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/live data/processed/district_forecast.json
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add DGHS reports up to $(date -u +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
