@@ -4,9 +4,12 @@
 
 This directory contains exploratory dengue case forecasting experiments developed for the Bangladesh Dengue Early Alert System. The experiments investigate whether weekly patient counts can be forecast to support early-warning decisions across Bangladesh's divisions. They compare a naive baseline, SARIMAX and XGBoost for Dhaka, and evaluate a pooled XGBoost model trained on data from all eight divisions against the Dhaka-specific model.
 
+These experiments document the evaluation of alternative methods for forecasting dengue patient counts and supporting early-warning decisions. The observed model performance was insufficient to recommend moving forward with the tested forecasting approaches as a replacement for the current alerting method.
+
+The team will continue supporting the established logistic regression alerting system as a simpler estimation approach. As more surveillance and weather data become available, the forecasting methods documented here can be revisited, refined and evaluated against the existing system using consistent temporal validation, holdout evaluation and operational alert metrics.
+
 The notebooks, supporting Python modules and experimental outputs are isolated from the main application. Raw data and the completed weekly dataset are shared through the repository-level `data` directory. These experiments are research artifacts, not the production alerting pipeline.
 
-The generated `weekly_dengue_cases.csv` is shown at its intended location; it was not present in the supplied directory listing. Do not overwrite the existing `weekly_dengue_cases.csv` unless explicitly agreed upon by the team.
 
 ## Environment setup
 
@@ -177,12 +180,4 @@ Expected outputs include:
 | Missing local-versus-global comparison inputs | Run the Dhaka notebook before the global notebook. |
 
 Preserve the original temporal splits, forecast horizons, random seeds, feature settings and model configurations when reproducing results. Fit preprocessing and tuning only on the appropriate training and validation data; reserve holdout data for final evaluation. Rerunning notebooks may overwrite existing experimental outputs with the same names, so preserve a copy if the original results are needed.
-
-When contributing to Git, stage only the experiment directory and any explicitly agreed shared data additions. Do not commit virtual environments, `__pycache__`, notebook checkpoints, credentials or unrelated team files. Review staged changes before committing.
-
-## 7. Conclusion
-
-These experiments document the evaluation of alternative methods for forecasting dengue patient counts and supporting early-warning decisions. The observed model performance was insufficient to recommend moving forward with the tested forecasting approaches as a replacement for the current alerting method.
-
-The team will continue supporting the established logistic regression alerting system as a simpler estimation approach. As more surveillance and weather data become available, the forecasting methods documented here can be revisited, refined and evaluated against the existing system using consistent temporal validation, holdout evaluation and operational alert metrics.
 
