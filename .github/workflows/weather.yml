@@ -1,0 +1,47 @@
+name: Pull weather
+
+# Every day. 
+# Separate from DGHS pull, one can stop without stopping other
+# To PAUSE: Actions, Pull weather, the "..." menu, Disable workflow
+
+on:
+  schedule:
+    - cron: "41 3 * * *"   # 09:41 in Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commits new days
+  actions: write    # starts deploy, b/c bot's commit does not
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull NASA POWER
+        run: python Source/live/fetch_weather.py
+
+      - name: Commit and republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/raw/weather
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update weather to $(date -u +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
