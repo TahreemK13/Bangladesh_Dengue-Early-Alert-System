@@ -34,7 +34,7 @@ jobs:
       - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
-          python -m pip install -q -r Source/requirements.txt
+          python -m pip install -q -r requirements.txt
 
       - name: Test the report reader
         run: python Source/live/tests/test_fetch_dghs.py
