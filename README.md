@@ -2,23 +2,23 @@
 
 [Live page](https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/)
 
-Group 36, University of Michigan. The live page calculates the chance that a division's weekly dengue admissions are over its action line two, four, and six weeks ahead. It is a student prototype, not an official alert.
+Group 36, University of Michigan. The live page^ calculates the chance that a division's weekly dengue admissions are over its action line: two, four, & six weeks ahead. It is a student prototype, not an official alert.
 
 ## What works today
 
 | Part | Status |
-
+| --- | --- |
 | Admissions and forecasts | Up to 3 December 2026, from a published dataset. The last complete week is 23 November 2026. |
 | Daily pull of new DGHS reports | Built and tested, **not switched on**. DGHS moved its reports after 3 September 2026, and the new address still has to be added. |
 | Alert emails | Built and tested on a local mail server, **not switched on**. |
 | Weather | Up to 12 December 2026, from NASA POWER. **Updates itself every day** once this is on `main`. |
 | IV saline table | Two example weeks only. The hospital bed list behind it is not in this repository. |
 
-The page states how old its data is, and warns readers once it is more than a week old.
+Page states how old data is & warns readers once it is more than a week old.
 
 ## How it works
 
-The action line is 1.5 times the median admissions for that calendar month in earlier years, and at least 20 admissions a week. Crossing it means admissions are high for the time of year. It does not mean hospitals are full. The line rises after a bad year, so a division can be under it with thousands of patients.
+*The action line is 1.5 times the median admissions for that calendar month in earlier years, and at least 20 admissions a week.* Crossing it means admissions are high for the time of year. It does not mean hospitals are full. The line rises after a bad year, so a division can be under it with thousands of patients.
 
 One logistic model is shared by all eight divisions. It uses recent admissions, their two-week change, the gap to the line, and the time of year. Weather is not an input, because it did not improve the forecasts. It is on the page for context only. A season is scored only by a model trained on earlier seasons.
 
@@ -71,9 +71,9 @@ This takes under a minute. It reads the district file, adds any new days in `dat
 4. **Turn on the daily schedule.** Under Settings → Secrets and variables → Actions → Variables, add `LIVE_FEED` with the value `on`. It then runs every evening, Dhaka time, and reruns the forecast on Mondays.
 5. **Turn on the emails.** Add the secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_FROM`, `ALERT_TO` and `MAINTAINER_TO`, then the variable `SEND_ALERTS` with the value `on`.
 
-Weeks read this way have division totals only, so the district table is empty for them.
+Weeks read this way have **division totals** only, so the district table is empty for them.
 
-### What the emails do
+### Emails
 
 A division gets one email at a warning and one when it crosses its line, from March to December. It stands down after four weeks with neither. If no report arrives for three days, the maintainers are told and division alerts wait for current data.
 
@@ -83,15 +83,15 @@ Replayed on 2023 to 2025, a warning email would have come before 9 of 21 onsets.
 python Source/live/send_alerts.py --replay 2025
 ```
 
-Before anyone acts on these emails, run them for a season alongside what actually happens, and agree with a partner on who responds and how.
+>Before anyone acts on these emails they should run the model for a season alongside real life and agree with a partner.
 
-## Weather on the page
+## Weather on page
 
-The small rain button under the map is off until someone presses it. It then rains on each division in proportion to the selected week's rainfall, so twice the rain is twice as dense. A chart of rain, temperature and humidity opens below. None of it feeds the forecast.
+The small rain button under the map is off until pressed. It then rains on each division in proportion to the (selected) week's rainfall. Twice the rain is twice as dense! A chart of rain, temperature and humidity opens below. *Note, this data does not feed the forecast model.*
 
 `Source/live/fetch_weather.py` pulls the data from NASA POWER, which needs no key. `.github/workflows/weather.yml` runs it every day and republishes the page. This is separate from the DGHS pull, so one can stop without the other. To pause it, open Actions, choose **Pull weather**, and disable the workflow from its menu.
 
-The figures are estimates for one point at each division's main city. They are not rain-gauge readings.
+The figures are **estimates** for one point at each division's main city, not rain-gauge readings.
 
 ## Checks and the live site
 
@@ -106,7 +106,7 @@ python Source/live/tests/test_fetch_dghs.py
 
 ## Known limits
 
-- Admissions are counted at the hospital of treatment, not the patient's home.
+- Admissions are counted at the hospital of treatment, not patient's home.
 - A division holds millions of people. The forecast does not say which district will rise.
 - The three hospitals for each division depend on population and travel time. They do not change with the forecast or with beds in use.
 - High chances run too high. Weeks called near 98% were over the line about 83% of the time.
@@ -131,4 +131,4 @@ Sources and licences for every raw file are in [`data/raw/SOURCES.md`](data/raw/
 
 ## Other work in this repository
 
-`Cases Forecasting Experiments/` holds David's notebooks comparing a naive forecast, SARIMAX, and XGBoost for weekly patient counts. On the saved Dhaka holdout, none of them beat carrying the current week forward, so those forecasts are not used on the page. The weekly input file is in `data/raw/processes/`, but the helper modules that notebook 02 imports are not in the repository.
+`Cases Forecasting Experiments/` holds notebooks comparing a naive forecast, SARIMAX, and XGBoost for weekly patient counts. On the saved Dhaka holdout, none of them beat carrying the current week forward, so those forecasts are not used. The weekly input file is in `data/raw/processes/`.
