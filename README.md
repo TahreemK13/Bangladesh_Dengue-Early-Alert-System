@@ -1,20 +1,60 @@
-# Bangladesh Dengue Early Alert System
+<h1 align="center">Bangladesh Dengue Early Alert System</h1>
 
-[Live page](https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/)
+<p align="center">The chance that a division's dengue admissions are over its action line, two to six weeks ahead.</p>
 
-Group 36, University of Michigan. The live page^ calculates the chance that a division's weekly dengue admissions are over its action line: two, four, & six weeks ahead. It is a student prototype, not an official alert.
+<p align="center">
+  <a href="https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/"><b>Live page</b></a> &nbsp;·&nbsp;
+  <a href="docs/poster.pdf"><b>Poster</b></a> &nbsp;·&nbsp;
+  <a href="docs/paper.pdf"><b>Paper</b></a>
+</p>
+
+<p align="center"><sub>David Hernandez, Affan Atif and Tahreem Karim. Group 36, University of Michigan.</sub></p>
+
+<a href="https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TahreemK13/Bangladesh_Dengue-Early-Alert-System/main/docs/live-page-dark.png">
+    <img src="docs/live-page-light.png" width="100%" alt="The live page for Khulna in the week of 30 November 2026: a map of the eight divisions, this week's admissions against the action line, and weekly admissions since 2022.">
+  </picture>
+</a>
+
+<p align="center"><sub>The live page, week of 30 November 2026. Red divisions are at or over their <a href="#how-it-works">action line</a>.</sub></p>
+
+Tested on 2023 to 2025, the forecast caught 15 of 21 onsets, typically four weeks ahead, with four false-alarm seasons. An onset is two weeks in a row over the line, after two quiet weeks.
+
+> [!IMPORTANT]
+> This is a student prototype, not an official alert.
+
+<table>
+  <tr>
+    <th width="33%">Forecast</th>
+    <th width="33%">Poster</th>
+    <th width="33%">Paper</th>
+  </tr>
+  <tr>
+    <td>
+      <a href="https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TahreemK13/Bangladesh_Dengue-Early-Alert-System/main/docs/forecast-dark.png">
+          <img src="docs/forecast-light.png" alt="The forecast on a phone: the four-week chance of crossing for Khulna, with the 50% warning line.">
+        </picture>
+      </a>
+    </td>
+    <td><a href="docs/poster.pdf"><img src="docs/poster.png" alt="The project poster, titled Four Weeks' Notice."></a></td>
+    <td><a href="docs/paper.pdf"><img src="docs/paper.png" alt="First page of the paper, Forecasting Bangladesh's Dengue Outbreaks for Early Action."></a></td>
+  </tr>
+</table>
 
 ## What works today
 
-| Part | Status |
-| --- | --- |
-| Admissions and forecasts | A published dataset up to 3 December 2026, then daily DGHS reports. The page shows the date of the latest one. |
-| Daily pull of new DGHS reports | Working. Runs every evening once `LIVE_FEED` is `on` (see below). |
-| Alert emails | Built and tested on a local mail server, **not switched on**. |
-| Weather | From NASA POWER. **Updates itself every day.** |
-| IV saline table | Two example weeks only. The hospital bed list behind it is not in this repository. |
+| Part | Status | Details |
+| :--- | :--- | :--- |
+| Admissions and forecasts | Working | A published dataset up to 3 December 2026, then daily DGHS reports |
+| Daily pull of new DGHS reports | Working | Runs every evening once `LIVE_FEED` is `on` ([setup](#switch-on-the-live-pull)) |
+| Weather | Working | From NASA POWER, updated every day |
+| Alert emails | **Off** | Built and tested on a local mail server ([setup](#emails)) |
+| IV saline table | Two example weeks | The hospital bed list behind it [is not shared](#data-access-statement) |
 
-Page states how old data is & warns readers once it is more than a week old.
+The page shows the date of its latest report, and warns readers once that is more than a week old.
 
 ## How it works
 
