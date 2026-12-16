@@ -126,6 +126,17 @@ footer p{margin:0 0 10px}
 tr.hl td{background:var(--stat);font-weight:650}
 .about{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 28px;margin-top:8px}
 .about h3{font-size:16px;margin:12px 0 4px;font-weight:700}
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;border-radius:8px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 4px 0;border:solid var(--accent-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.fold[open]>summary::after{margin-bottom:-4px;transform:rotate(225deg)}
+.fold>summary:hover{color:var(--accent-2)}
+.fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.fold>summary .kicker{display:block}
+.fold>summary h2,.fold>summary h3{margin:0}
+.fold[open]>summary{margin-bottom:10px}
+.fold.notes{margin-top:10px}
+.fold.notes>summary{justify-content:flex-start;gap:10px;width:max-content;max-width:100%;font-size:14px;font-weight:650}
 </style>
 </head>
 <body>
@@ -172,40 +183,9 @@ tr.hl td{background:var(--stat);font-weight:650}
       </div>
       <div id="detail"></div>
     </section>
-    <div class="split">
-      <section class="sheet">
-        <p class="kicker">Burden over time</p>
-        <h2>Where the burden is, per 100,000 people</h2>
-        <p class="note">Monthly admissions divided by the 2020 population of that division. A blue edge is a month taken from the monthly file (2020–2021). A white edge is a month where the daily and monthly files differ by more than 20%. A month with missing report days is scaled up to its full length, and one with more than ten missing is left empty.</p>
-        <div class="hmwrap"><div id="heat"></div></div>
-        <div class="scale"><i></i><span id="scaleLab"></span></div>
-      </section>
-      <section class="sheet">
-        <p class="kicker">National record</p>
-        <h2 id="natTitle">Cases since 2008</h2>
-        <p class="note">OpenDengue is national only. Bars through 2020 are confirmed cases, 2021 mixes confirmed and total, and 2022–2024 are total cases. From 2025 the bars are hospital admissions from the district file, because OpenDengue’s 2025 figure stops in March. The latest bar is the year so far.</p>
-        <div id="national"></div>
-        <div class="keys" id="natKey"></div>
-        <p class="note" id="natNote"></p>
-      </section>
-    </div>
     <section class="sheet" id="alloc" hidden></section>
-    <section class="sheet" id="modelCard" hidden>
-      <p class="kicker">Evidence</p>
-      <h2>How the chance was checked</h2>
-      <p class="note" id="modelNote"></p>
-      <div id="modelTable"></div>
-    </section>
-    <section class="sheet" id="perfCard" hidden>
-      <p class="kicker">First version of the forecast</p>
-      <h2>How well did the trigger work? (4 weeks ahead, trained on earlier seasons only)</h2>
-      <p class="note">These scores come from the first version of this dashboard, which counted 19 onsets. The current scores, with 21 onsets, are in the evidence section above.</p>
-      <div id="perf" class="tw"></div>
-      <p class="note" id="litNote"></p>
-    </section>
-    <section class="sheet">
-      <p class="kicker">Background</p>
-      <h2>What a warning means, and how it runs</h2>
+    <details class="sheet fold">
+      <summary><span><span class="kicker">Background</span><h2>What a warning means, and how it runs</h2></span></summary>
       <div class="about">
         <div><h3>The threshold</h3><p class="note">Each division's action threshold is 1.5 × the median admissions for the same month in earlier years, as a weekly rate, and at least 20 a week. Crossing it means cases are unusually high <em>for the time of year</em>. It does not mean hospitals are overwhelmed.</p></div>
         <div><h3>What the warning is for</h3><p class="note">In Sri Lanka's protocol, funding is released when cases actually cross the threshold. This tool warns when crossing is likely within the next weeks (a median of 4 weeks earlier in 2023–2025, and 3 weeks in 2026), so early actions can start before the peak: stocking IV saline at the suggested hospitals, clearing breeding sites and getting the word out. Bangladesh has no such protocol yet; this shows how one could work.</p></div>
@@ -213,7 +193,33 @@ tr.hl td{background:var(--stat);font-weight:650}
         <div><h3>How it updates</h3><p class="note" id="howUpdates"></p></div>
         <div><h3>Hospital list</h3><p class="note">557 public hospitals with beds from DGHS's hospital list. Checking it against DGHS's 2019 facility lists found 7 general hospitals missing. Six are now added by hand: Dhaka Medical College (2,600 beds), Shaheed Suhrawardy (850), Narayanganj 300 Bed, Shaheed Ahsan Ullah Master in Tongi (250), Kuwait-Bangladesh Friendship (200) and Saidpur 100 Bed. The seventh, in Savar, has no published bed count. A duplicate Mugda entry was removed, and four medical college hospitals were moved to their exact OpenStreetMap locations. Beds are official counts, not beds in use.</p></div>
       </div>
-    </section>
+    </details>
+    <div class="split">
+      <details class="sheet fold">
+        <summary><span><span class="kicker">Burden over time</span><h2>Where the burden is, per 100,000 people</h2></span></summary>
+        <p class="note">Monthly admissions divided by the 2020 population of that division. A blue edge is a month taken from the monthly file (2020–2021). A white edge is a month where the daily and monthly files differ by more than 20%. A month with missing report days is scaled up to its full length, and one with more than ten missing is left empty.</p>
+        <div class="hmwrap"><div id="heat"></div></div>
+        <div class="scale"><i></i><span id="scaleLab"></span></div>
+      </details>
+      <details class="sheet fold" id="natCard">
+        <summary><span><span class="kicker">National record</span><h2 id="natTitle">Cases since 2008</h2></span></summary>
+        <p class="note">OpenDengue is national only. Bars through 2020 are confirmed cases, 2021 mixes confirmed and total, and 2022–2024 are total cases. From 2025 the bars are hospital admissions from the district file, because OpenDengue’s 2025 figure stops in March. The latest bar is the year so far.</p>
+        <div id="national"></div>
+        <div class="keys" id="natKey"></div>
+        <p class="note" id="natNote"></p>
+      </details>
+    </div>
+    <details class="sheet fold" id="modelCard" hidden>
+      <summary><span><span class="kicker">Evidence</span><h2>How the chance was checked</h2></span></summary>
+      <p class="note" id="modelNote"></p>
+      <div id="modelTable"></div>
+    </details>
+    <details class="sheet fold" id="perfCard" hidden>
+      <summary><span><span class="kicker">First version of the forecast</span><h2>How well did the trigger work? (4 weeks ahead, trained on earlier seasons only)</h2></span></summary>
+      <p class="note">These scores come from the first version of this dashboard, which counted 19 onsets. The current scores, with 21 onsets, are in the evidence section above.</p>
+      <div id="perf" class="tw"></div>
+      <p class="note" id="litNote"></p>
+    </details>
     <footer>
       <p id="popLine"></p>
       <p id="modelFoot">Lower and Normal use the admissions model in <code>Source/model/fit_district_alert.py</code>. Higher uses the division-adjusted model. Both are trained only on earlier seasons of the district hospital file (Saha and Sahajee Prachi, 2026, CC BY 4.0, doi:10.17632/xmkrm5mpjt.1). Predicted admissions and saline come from the negative binomial. Counts are admissions at the hospital of treatment, not the patient’s home division. The supply sites and the first trigger scores are copied from the first version of this dashboard.</p>
@@ -240,7 +246,7 @@ let S = null;
 let MODEL = null;
 let FIRST = null;
 let WX = null;
-let state = {i: 0, div: "Khulna", unit: "rate", conf: "normal", scen: "population", wx: "rain", raining: false};
+let state = {i: 0, div: "Khulna", unit: "rate", conf: "normal", scen: "population", wx: "rain", raining: false, open: {notes: false, horiz: false}};
 let heatBuilt = false;
 let mapPaths = null;
 
@@ -902,17 +908,18 @@ function drawDetail(){
     + '<div class="stat"><div class="v">' + fmt(r.thr[i]) + '</div><div class="l">median threshold</div></div>'
     + '<div class="stat"><div class="v">' + fmt(r.mean[i]) + '</div><div class="l">mean-rule line</div></div></div>'
     + '<p class="note">' + (none ? "Fewer than six daily reports survive for this week, so it is not counted. That is not the same as a quiet week." : above ? "Admissions are at or above the median action line for this point in the year." : "Admissions are under the median action line for this point in the year.") + "</p>"
-    + gapHtml
-    + '<p class="caveat"><b>Counted at the hospital, not at home.</b> These admissions are recorded where the patient was treated. That overstates Dhaka’s need and understates severe need elsewhere, especially after September 2023, when hospitals outside Dhaka were told to stop referring dengue patients.</p>'
+    + '<details class="fold notes" data-fold="notes"' + (state.open.notes ? " open" : "") + "><summary>Details about these counts</summary>" + gapHtml
+    + '<p class="caveat"><b>Counted at the hospital, not at home.</b> These admissions are recorded where the patient was treated. That overstates Dhaka’s need and understates severe need elsewhere, especially after September 2023, when hospitals outside Dhaka were told to stop referring dengue patients.</p></details>'
     + '<div class="block"><div class="block-h"><h3>Weekly series and both thresholds</h3><div class="controls seg"><button type="button" data-unit="rate" aria-pressed="' + unitRate + '">Per 100,000</button><button type="button" data-unit="count" aria-pressed="' + (!unitRate) + '">Admissions</button></div></div><div id="c1"></div>'
     + '<div class="keys"><span><b style="color:#3987e5">●</b> ' + (unitRate ? "cases per 100,000" : "admissions") + '</span><span><b style="color:#898781">- -</b> median threshold</span><span><b style="color:#ec835a">- -</b> 1.5 × the mean</span><span><b style="color:#d03b3b">|</b> onset</span></div>'
     + '<p class="note">' + S.ruleNote + "</p></div>"
-    + '<div class="block"><h3>Two, four, and six weeks later</h3><div id="horiz"></div></div>'
     + '<div class="block"><h3>Chance of crossing, called this week</h3>'
     + '<div class="controls" id="confBtns"><button type="button" data-conf="lower" aria-pressed="' + (state.conf === "lower") + '">Lower<small>Quieter warning</small></button><button type="button" data-conf="normal" aria-pressed="' + (state.conf === "normal") + '">Normal<small>Admissions at 50%</small></button><button type="button" data-conf="higher" aria-pressed="' + (state.conf === "higher") + '">Higher<small>Earlier warning</small></button></div>'
     + '<div id="cProb"></div><div class="keys" id="probKey"></div><p class="note" id="probNote"></p></div>'
+    + '<details class="block fold" data-fold="horiz"' + (state.open.horiz ? " open" : "") + '><summary><h3>Two, four, and six weeks later</h3></summary><div id="horiz"></div></details>'
     + '<div class="block"><h3>Districts driving this division</h3><div id="districts"></div></div>';
   $("#detail").querySelectorAll("[data-unit]").forEach(b => b.onclick = () => {state.unit = b.dataset.unit; render();});
+  $("#detail").querySelectorAll("[data-fold]").forEach(d => d.ontoggle = () => {state.open[d.dataset.fold] = d.open;});
   $("#detail").querySelectorAll("[data-conf]").forEach(b => b.onclick = () => {state.conf = b.dataset.conf; render();});
   const cases = conv(div, r.cases), thr = conv(div, r.thr), mean = conv(div, r.mean);
   const finite = cases.concat(thr, mean).filter(v => v != null && isFinite(v));
@@ -977,7 +984,7 @@ function drawDetail(){
 }
 function drawNational(){
   const host = $("#national");
-  if(host.querySelector("svg")) return;
+  if(host.querySelector("svg") || !$("#natCard").open) return;
   const rowsN = S.national;
   const W = Math.max(320, Math.round(host.clientWidth || 720)), H = 230, m = {l: 54, r: 8, t: 12, b: 28};
   const ymax = niceMax(Math.max.apply(null, rowsN.map(r => r.cases)));
@@ -1048,6 +1055,7 @@ function initControls(){
   $("#prev").onclick = () => {state.i = Math.max(0, state.i - 1); render();};
   $("#next").onclick = () => {state.i = Math.min(S.weeks.length - 1, state.i + 1); render();};
   $("#slider").oninput = () => {state.i = +$("#slider").value; render();};
+  $("#natCard").ontoggle = drawNational;
   $("#rainBtn").onclick = () => {state.raining = !state.raining; drawWeather();};
   $("#latest").onclick = () => {state.i = S.weeks.length - 1; render();};
   state.i = S.weeks.length - 1;
@@ -1083,8 +1091,7 @@ async function main(){
   }catch(err){
     console.error(err);
     setStatus("Could not build the dashboard from the raw files.\n\n" + (err && err.message ? err.message : err));
-  }
-}
+  }}
 main();
 </script>
 </body>
