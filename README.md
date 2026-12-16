@@ -8,10 +8,10 @@ Group 36, University of Michigan. The live page^ calculates the chance that a di
 
 | Part | Status |
 | --- | --- |
-| Admissions and forecasts | Up to 3 December 2026, from a published dataset. The last complete week is 23 November 2026. |
-| Daily pull of new DGHS reports | Built and tested, **not switched on**. DGHS moved its reports after 3 September 2026, and the new address still has to be added. |
+| Admissions and forecasts | A published dataset up to 3 December 2026, then daily DGHS reports. The page shows the date of the latest one. |
+| Daily pull of new DGHS reports | Working. Runs every evening once `LIVE_FEED` is `on` (see below). |
 | Alert emails | Built and tested on a local mail server, **not switched on**. |
-| Weather | Up to 12 December 2026, from NASA POWER. **Updates itself every day** once this is on `main`. |
+| Weather | From NASA POWER. **Updates itself every day.** |
 | IV saline table | Two example weeks only. The hospital bed list behind it is not in this repository. |
 
 Page states how old data is & warns readers once it is more than a week old.
@@ -57,25 +57,19 @@ This takes under a minute. It reads the district file, adds any new days in `dat
 
 ## Switch on the live pull
 
-`Source/live/fetch_dghs.py` reads the division totals from each daily DGHS report. The Bangla names come out of the PDFs garbled, so it checks the arithmetic instead: districts must add up to divisions, and divisions to the national line, in all seven columns. A report that does not add up is skipped and its day stays missing.
+`Source/live/fetch_dghs.py` finds new reports on the [DGHS list](https://dghs.gov.bd/pages/miscellaneous-infos?filters=%7B%22miscellaneous_info_type%22%3A%226a9cf0471fa8cd87d1f50227%22%7D) and reads the division totals from each one. The Bangla names come out of the PDFs garbled, so it checks the arithmetic instead: districts must add up to divisions, and divisions to the national line, in all seven columns. A report that does not add up is skipped and its day stays missing.
 
-1. **Find where DGHS now posts its reports.** Add that address to `REPORT_URLS` or `INDEX_PAGES` at the top of `fetch_dghs.py`.
-2. **Try one real PDF.** Save it with its date in the name, such as `20261204_dengue_all.pdf`, in a folder called `reports`. Then run:
+1. **Try it once.** Open Actions, choose **Pull DGHS reports**, and press **Run workflow**. DGHS has refused some cloud servers. If it refuses GitHub, run `python Source/live/fetch_dghs.py` on a computer and commit `data/live/`. This needs `pdftotext`, which comes with [Poppler](https://poppler.freedesktop.org/).
+2. **Turn on the daily schedule.** Under Settings → Secrets and variables → Actions → Variables, add `LIVE_FEED` with the value `on`. It then runs every evening, Dhaka time, and reruns the forecast whenever a report arrives.
+3. **Turn on the emails.** Add the secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_FROM`, `ALERT_TO` and `MAINTAINER_TO`, then the variable `SEND_ALERTS` with the value `on`.
 
-   ```powershell
-   python Source/live/fetch_dghs.py --folder reports
-   ```
-
-   This needs `pdftotext`, which comes with [Poppler](https://poppler.freedesktop.org/).
-3. **Run it on GitHub.** Open Actions, choose **Pull DGHS reports**, and press **Run workflow**. DGHS has refused some cloud servers. If it refuses GitHub too, run step 2 on a computer and commit `data/live/`.
-4. **Turn on the daily schedule.** Under Settings → Secrets and variables → Actions → Variables, add `LIVE_FEED` with the value `on`. It then runs every evening, Dhaka time, and reruns the forecast on Mondays.
-5. **Turn on the emails.** Add the secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_FROM`, `ALERT_TO` and `MAINTAINER_TO`, then the variable `SEND_ALERTS` with the value `on`.
+DGHS often posts two to four days late and skips a day now and then. A week counts once six of its seven days are in. If DGHS moves its list, change `LIST_PAGE` at the top of `fetch_dghs.py`. PDFs saved by hand, with the date in the name such as `20261204_dengue_all.pdf`, can be read with `--folder reports`.
 
 Weeks read this way have **division totals** only, so the district table is empty for them.
 
 ### Emails
 
-A division gets one email at a warning and one when it crosses its line, from March to December. It stands down after four weeks with neither. If no report arrives for three days, the maintainers are told and division alerts wait for current data.
+A division gets one email at a warning and one when it crosses its line, from March to December. It stands down after four weeks with neither. If no report arrives for a week, the maintainers are told and division alerts wait for current data.
 
 Replayed on 2023 to 2025, a warning email would have come before 9 of 21 onsets. That is lower than the 15 above, because several divisions were already over their line when the season began. To see a past season:
 

@@ -1,6 +1,6 @@
 """Save the daily division totals from DGHS dengue press releases.
 
-    python Source/live/fetch_dghs.py                     # download every missing day, then read it
+    python Source/live/fetch_dghs.py                     # find and download every missing day, then read it
     python Source/live/fetch_dghs.py --folder reports    # read PDFs you saved by hand (YYYYMMDD in the name)
 
 New days go to data/live/division_daily.csv. fit_district_alert.py adds them after the district file ends.
@@ -31,13 +31,12 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "live" / "division_daily.csv"
 DISTRICT = ROOT / "data" / "raw" / "cases" / "dengue_district_daily_2022_2026.csv"
 
-# DGHS used this address up to 3 September 2026. Later reports moved. Add the new address here once it is known.
-# {ymd} becomes 20261204.
-REPORT_URLS = (
-    "https://dashboard.dghs.gov.bd/osource/images/docs/vpr/{ymd}_dengue_all.pdf",
+# DGHS lists its dengue reports here, newest first, ten to a page. Since 4 September 2026 each PDF has a random
+# address, so its link has to be read off this list. If the list moves again, change this line.
+LIST_PAGE = (
+    "https://dghs.gov.bd/pages/miscellaneous-infos"
+    "?filters=%7B%22miscellaneous_info_type%22%3A%226a9cf0471fa8cd87d1f50227%22%7D"
 )
-# Pages that list report PDFs. Any link holding a date and the word "dengue" is tried too.
-INDEX_PAGES: tuple[str, ...] = ()
 
 # Divisions in the order DGHS prints them, with the number of districts in each.
 DIVISIONS = (
@@ -168,16 +167,34 @@ def get(url: str) -> bytes | None:
         return None
 
 
-def linked_reports() -> dict[date, str]:
-    links = {}
-    for page in INDEX_PAGES:
-        for url in re.findall(r"""https?://[^"'\s<>]+\.pdf""", (get(page) or b"").decode("utf-8", "replace"), re.I):
-            stamp = re.search(r"(20\d{6})", url)
-            if stamp and "dengue" in url.lower():
-                try:
-                    links[datetime.strptime(stamp.group(1), "%Y%m%d").date()] = url
-                except ValueError:
-                    pass
+def listed_reports(html: str) -> dict[date, str]:
+    """The PDF link for each day on one page of the list. The date is in the title, in Bangla digits."""
+    links: dict[date, str] = {}
+    for row in html.split("<tr")[1:]:
+        title = re.search(r'data-column="title">([^<]*)', row)
+        pdf = re.search(r'href="(https://[^"]+\.pdf)"', row)
+        day = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", title.group(1)) if title else None
+        if pdf and day:
+            try:
+                links.setdefault(date(*(int(part) for part in reversed(day.groups()))), pdf.group(1))
+            except ValueError:  # a mistyped date
+                print(f"  {title.group(1).strip()}: the date does not exist, skipped")
+    return links
+
+
+def find_reports(oldest: date) -> dict[date, str]:
+    """Read the list back to the oldest missing day."""
+    links: dict[date, str] = {}
+    for page in range(1, 40):
+        found = listed_reports((get(f"{LIST_PAGE}&page={page}") or b"").decode("utf-8", "replace"))
+        if not found:
+            if page == 1:
+                print("The DGHS list showed no reports. Its address or layout may have changed. See LIST_PAGE.")
+            break
+        links = {**found, **links}
+        if min(found) <= oldest:
+            break
+        time.sleep(1)
     return links
 
 
@@ -209,14 +226,14 @@ def main() -> int:
             if day in wanted:
                 jobs.append((day, pdf.name, pdf.read_bytes()))
     else:
-        links = linked_reports()
+        links = find_reports(wanted[0]) if wanted else {}
         for day in wanted:
-            for url in dict.fromkeys([*([links[day]] if day in links else []), *(u.format(ymd=f"{day:%Y%m%d}") for u in REPORT_URLS)]):
-                data = get(url)
-                time.sleep(1)  # be gentle with the DGHS server
-                if data and data[:4] == b"%PDF":
-                    jobs.append((day, url, data))
-                    break
+            if day not in links:
+                continue
+            data = get(links[day])
+            time.sleep(1)  # be gentle with the DGHS server
+            if data and data[:4] == b"%PDF":
+                jobs.append((day, links[day], data))
 
     added = 0
     for day, source, data in sorted(jobs):

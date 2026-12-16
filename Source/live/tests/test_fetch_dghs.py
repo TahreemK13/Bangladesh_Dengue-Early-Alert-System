@@ -10,9 +10,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from fetch_dghs import COLUMNS, DISTRICT, Unreadable, check_order, read_table, rows_of  # noqa: E402
+from fetch_dghs import COLUMNS, DISTRICT, Unreadable, check_order, listed_reports, read_table, rows_of  # noqa: E402
 
 TO_BANGLA = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+
+# Two rows as the DGHS list shows them, one row with a date that does not exist, and one with no PDF.
+LIST_HTML = "<table><tr><th>Title</th></tr>" + "".join(
+    f'<tr class="table-tr"> <td data-column="title"> ডেঙ্গু প্রেস রিলিজ ({day}) </td> <td data-column="files">{link}</td> </tr>'
+    for day, link in (
+        ("১২/১২/২০২৬", '<a href="https://example.org/2026/11/cecf.pdf" target="_blank"></a>'),
+        ("৬/১২/২০২৬", '<a href="https://example.org/2026/11/cc7d.pdf" target="_blank"></a>'),
+        ("৩১/১১/২০২৬", '<a href="https://example.org/2026/11/0000.pdf" target="_blank"></a>'),
+        ("০৫/১২/২০২৬", ""),
+    )
+)
 
 
 def report_text() -> str:
@@ -51,6 +62,11 @@ def main() -> int:
         "a falling running total is refused": refuses(
             lambda: check_order(date(2025, 11, 20), table, {"Sylhet": (date(2025, 11, 19), 19799)})
         ),
+        "the list gives each report's date and link": listed_reports(LIST_HTML) == {
+            date(2026, 12, 12): "https://example.org/2026/11/cecf.pdf",
+            date(2026, 12, 6): "https://example.org/2026/11/cc7d.pdf",
+        },
+        "an empty list gives nothing": listed_reports("<html></html>") == {},
     }
     for name, passed in checks.items():
         print(("ok    " if passed else "FAILED"), name)

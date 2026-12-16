@@ -7,7 +7,7 @@
 Rules: one alert at a warning (Normal, 50%) and one at a crossing, March to December. March, because divisions
 have crossed in the first week of April, before an April warning could go out. A division stands down
 after 4 weeks in a row with neither. Divisions are alerted only from a current week. If no new report has
-arrived for 3 days, the maintainers are told once.
+arrived for 7 days, the maintainers are told once.
 
 Sending reads SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, ALERT_FROM, ALERT_TO and MAINTAINER_TO from the
 environment. ALERT_TO and MAINTAINER_TO take several addresses separated by commas. Recipients are blind copied.
@@ -31,7 +31,7 @@ STATE = ROOT / "data" / "live" / "alert_state.json"
 OUTBOX = ROOT / "data" / "live" / "outbox"
 PAGE = "https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/"
 CALM_WEEKS = 4
-STALE_DAYS = 3
+STALE_DAYS = 7  # DGHS often posts two to four days late
 FIRST_MONTH = 3
 
 
@@ -135,7 +135,7 @@ def stale_email(through: str, days: int) -> EmailMessage:
     message["Subject"] = f"[Prototype] Dengue feed: no new DGHS report for {days} days"
     message.set_content(
         f"The last day loaded is {day_name(through)}. Division alerts stop until reports arrive, and the page says its data is old.\n\n"
-        "Check the latest \"Pull DGHS reports\" run on GitHub. If DGHS moved its reports, update REPORT_URLS in\n"
+        "Check the latest \"Pull DGHS reports\" run on GitHub. If DGHS moved its list of reports, update LIST_PAGE in\n"
         "Source/live/fetch_dghs.py, or save the PDFs by hand and run it with --folder."
     )
     return message
