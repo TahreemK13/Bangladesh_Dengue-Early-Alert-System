@@ -1,17 +1,17 @@
 name: Pull DGHS reports
 
-# Off until the repository variable LIVE_FEED is set to "on" (Settings, Secrets and variables, Actions, Variables).
-# "Run workflow" on the Actions tab works at any time, so test it that way first.
-# Alert emails are sent only when the variable SEND_ALERTS is also "on".
+# OFF until repo variable LIVE_FEED is set to "on" (Settings, Secrets and variables, Actions, Variables).
+# "Run workflow" on Actions tab works at any time, test it that way first.
+# Alert emails sent only when variable SEND_ALERTS is also "on".
 
 on:
   schedule:
-    - cron: "23 14 * * *"   # 20:23 in Dhaka, after the evening release
+    - cron: "23 14 * * *"   # 20:23 in Dhaka, after evening release
   workflow_dispatch:
 
 permissions:
-  contents: write   # commits the new days and the forecast
-  actions: write    # starts the deploy, because a bot's commit does not
+  contents: write   # commits  new days & forecast
+  actions: write    # starts deploy, bot's commit does not
 
 concurrency:
   group: live-data
@@ -53,7 +53,8 @@ jobs:
       - name: See whether a full forecast is due
         id: due
         run: |
-          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "fit=yes" >> "$GITHUB_OUTPUT"; fi
+          # DGHS posts a few days late, so rerun whenever a report arrives, not on a fixed day.
+          if [ -n "$(git status --porcelain data/live)" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "fit=yes" >> "$GITHUB_OUTPUT"; fi
 
       - name: Rerun the forecast
         if: steps.due.outputs.fit == 'yes'
