@@ -1,6 +1,6 @@
 <h1 align="center">Bangladesh Dengue Early Alert System</h1>
 
-<p align="center">The chance that a division's dengue admissions are over its action line, two to six weeks ahead.</p>
+<p align="center">Will a division's dengue hospital-admissions count cross the action threshold?</p>
 
 <p align="center">
   <a href="https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/"><b>Live page</b></a> &nbsp;·&nbsp;
@@ -8,7 +8,7 @@
   <a href="docs/paper.pdf"><b>Paper</b></a>
 </p>
 
-<p align="center"><sub>David Hernandez, Affan Atif and Tahreem Karim. Group 36, University of Michigan.</sub></p>
+<p align="center"><sub>David Hernandez, Affan Atif & Tahreem Karim. Group 36, University of Michigan.</sub></p>
 
 <a href="https://tahreemk13.github.io/Bangladesh_Dengue-Early-Alert-System/">
   <picture>
@@ -17,12 +17,9 @@
   </picture>
 </a>
 
-<p align="center"><sub>The live page, week of 30 November 2026. Red divisions are at or over their <a href="#how-it-works">action line</a>.</sub></p>
+<p align="center"><sub>Week of 30 November 2026. Red divisions are at/over their <a href="#how-it-works">action line</a>.</sub></p>
 
-Tested on 2023 to 2025, the forecast caught 15 of 21 onsets, typically four weeks ahead, with four false-alarm seasons. An onset is two weeks in a row over the line, after two quiet weeks.
-
-> [!IMPORTANT]
-> This is a student prototype, not an official alert.
+Tested on 2023 to 2025 case count data, the forecast caught 15/21 onsets, typically four weeks ahead, with four false-alarm seasons. An onset is two weeks in a row over the line, after two quiet weeks.
 
 <table>
   <tr>
@@ -44,7 +41,10 @@ Tested on 2023 to 2025, the forecast caught 15 of 21 onsets, typically four week
   </tr>
 </table>
 
-## What works today
+> [!IMPORTANT]
+> This is a student prototype, not an official alert (yet).
+
+## What works now
 
 | Part | Status | Details |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ Tested on 2023 to 2025, the forecast caught 15 of 21 onsets, typically four week
 | Alert emails | **Off** | Built and tested on a local mail server ([setup](#emails)) |
 | IV saline table | Two example weeks | The hospital bed list behind it [is not shared](#data-access-statement) |
 
-The page shows the date of its latest report, and warns readers once that is more than a week old.
+The page shows the date of its latest report, and warns readers if over a week old.
 
 ## How it works
 
@@ -103,9 +103,7 @@ python Source/model/fit_district_alert.py
 2. **Turn on the daily schedule.** Under Settings → Secrets and variables → Actions → Variables, add `LIVE_FEED` with the value `on`. It then runs every evening, Dhaka time, and reruns the forecast whenever a report arrives.
 3. **Turn on the emails.** Add the secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_FROM`, `ALERT_TO` and `MAINTAINER_TO`, then the variable `SEND_ALERTS` with the value `on`.
 
-DGHS often posts two to four days late and skips a day now and then. A week counts once six of its seven days are in. If DGHS moves its list, change `LIST_PAGE` at the top of `fetch_dghs.py`. PDFs saved by hand, with the date in the name such as `20261204_dengue_all.pdf`, can be read with `--folder reports`.
-
-Weeks read this way have **division totals** only, so the district table is empty for them.
+DGHS often posts 2-4 late and skips a day occasionally. A week counts if six of its seven days are in. In the case DGHS ever moves its list, change `LIST_PAGE` at the top of `fetch_dghs.py`. PDFs saved by hand, with the date in the name such as `20261204_dengue_all.pdf`, can be read with `--folder reports`. Weeks read this way have **division totals** only, so the district table is empty for them.
 
 ### Emails
 
@@ -165,8 +163,6 @@ The data behind the forecast, the page and the notebooks are in this repository,
 | `data/raw/geo/osm_health_facilities.geojson` | Health facilities | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), through HDX | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 
 **What we changed.** `data/processed/district_forecast.json` holds our weekly totals, action lines, forecasts and scores. We added district counts up to divisions and Monday-to-Sunday weeks, and scaled a week with six reported days up to seven. `data/raw/processes/weekly_dengue_cases.csv` is the Kaggle file added up by week. `data/processed/first_version.json` holds the supply sites and scores from the first dashboard.
-
-**Not included.** The hospital bed list behind the supply sites is DGHS's, taken from a [Kaggle upload](https://www.kaggle.com/datasets/hasibur013/bangladesh-hospital-dataset) that states no licence. Only the chosen hospitals and their bed counts appear here.
 
 **If you reuse the data,** credit the original owner, not this project, and follow the licence in the table. A database made from the OpenStreetMap file must be shared under ODbL too. A map or figure only needs the credit. The authors and licensors do not endorse this project. Full credits are in [`data/raw/SOURCES.md`](data/raw/SOURCES.md).
 
