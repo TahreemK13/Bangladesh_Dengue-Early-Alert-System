@@ -1,0 +1,21 @@
+# All Python libraries this repo needs
+# Install w/ 
+#
+#      python -m pip install -r requirements.txt
+#
+# Tested on Python 3.12. Needs Python 3.12 or newer.
+
+# Forecast (Source/model) & notebooks (Cases Forecasting Experiments)
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+scipy==1.18.1
+statsmodels==0.15.0
+
+# Notebooks only
+xgboost==3.4.1
+matplotlib==3.11.2
+seaborn==0.13.2
+jinja2==3.1.6      # pandas needs it to draw styled tables
+ipython==9.19.1
+ipykernel==7.4.0   # runs notebooks
