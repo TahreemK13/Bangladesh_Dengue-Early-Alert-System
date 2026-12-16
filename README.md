@@ -47,11 +47,11 @@ The page source is `Source/dashboard_revised.html`. After editing it, run `pytho
 ## Rebuild the forecast
 
 ```powershell
-python -m pip install -r Source/requirements.txt
+python -m pip install -r requirements.txt
 python Source/model/fit_district_alert.py
 ```
 
-This takes under a minute. It reads the district file, adds any new days in `data/live/division_daily.csv`, and writes `data/processed/district_forecast.json`. The count model's figures can move by a few percent between library versions. The three readings do not. The 2026 scores will move slightly as December's reports are added.
+`requirements.txt` lists every Python library in the repository, including those for the notebooks. The forecast takes under a minute. It reads the district file, adds any new days in `data/live/division_daily.csv`, and writes `data/processed/district_forecast.json`. The count model's figures can move by a few percent between library versions. The three readings do not. The 2026 scores will move slightly as December's reports are added.
 
 `Source/model/extract_first_version.py` copies the first dashboard's supply sites and trigger scores out of git history into `data/processed/first_version.json`. The training code for that version is not in this repository.
 
@@ -105,23 +105,30 @@ python Source/live/tests/test_fetch_dghs.py
 - The three hospitals for each division depend on population and travel time. They do not change with the forecast or with beds in use.
 - High chances run too high. Weeks called near 98% were over the line about 83% of the time.
 
-## Data
+## Data access statement
 
-Sources and licences for every raw file are in [`data/raw/SOURCES.md`](data/raw/SOURCES.md). Check the ones marked "to confirm" before reusing them.
+The data behind the forecast, the page and the notebooks are in this repository, under `data/`, free to download without an account or request. They are counts by area, with no patient records. One source is not included and is named below.
 
-| Path | What it is |
-| --- | --- |
-| `data/raw/cases/dengue_district_daily_2022_2026.csv` | Daily admissions by district, compiled from DGHS reports by Saha and Sahajee Prachi. Used for the forecast and the page |
-| `data/raw/cases/mendeley_division_monthly_2020_2025.xlsx` | Monthly admissions by division. The page uses 2020 and 2021 |
-| `data/raw/cases/opendengue_SEARO_temporal_V1_3.csv` | National series, used for 2008 to 2024 |
-| `data/raw/cases/kaggle_daily_division_2022_2025.csv` | Daily admissions by division. Used to cross-check the district file, and by the notebooks |
-| `data/raw/cases/fazlyrabbi_national_monthly_2008_2019.csv` | National monthly series. No longer used |
-| `data/raw/processes/weekly_dengue_cases.csv` | Weekly input for the case-forecasting notebooks |
-| `data/raw/geo/` | Division boundaries, population, health facilities, and the road-friction surface |
-| `data/raw/weather/division_daily.csv` | Daily rain, temperature and humidity for each division since October 2021 |
-| `data/live/` | Days read from new DGHS reports, once the pull runs |
-| `data/processed/district_forecast.json` | Weekly admissions, action lines, forecasts and scores |
-| `data/processed/first_version.json` | Supply sites and scores copied from the first dashboard |
+**Who owns the data.** The admission counts come from the daily dengue press releases of the Directorate General of Health Services (DGHS), Government of Bangladesh. DGHS publishes them openly, but we found no licence stated, so this repository holds only the counts, not the PDFs. The compiled datasets belong to the authors named below. We own none of the source data.
+
+| File | What it is | Owner, and where to get the original | Licence |
+| --- | --- | --- | --- |
+| `data/raw/cases/dengue_district_daily_2022_2026.csv` | Daily admissions by district. Used for the forecast and the page | Saha and Sahajee Prachi (2026), [doi:10.17632/xmkrm5mpjt.1](https://doi.org/10.17632/xmkrm5mpjt.1). It extends Naher (2026), [doi:10.17632/z5mvwrfgsz.1](https://doi.org/10.17632/z5mvwrfgsz.1) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `data/live/division_daily.csv` | New days since 3 December 2026, by division | Read from [DGHS press releases](https://dghs.gov.bd). Each row keeps the address of its report | Public government reports |
+| `data/raw/cases/mendeley_division_monthly_2020_2025.xlsx` | Monthly admissions by division. The page uses 2020 and 2021 | Hasan, Ifti and Ifty (2025), [doi:10.17632/cgwjshkx5k.2](https://doi.org/10.17632/cgwjshkx5k.2) | CC BY 4.0 |
+| `data/raw/cases/opendengue_SEARO_temporal_V1_3.csv` | National series. The page uses 2008 to 2024 | [OpenDengue](https://opendengue.org) V1.3, Clarke et al. (2024), [doi:10.1038/s41597-024-03120-7](https://doi.org/10.1038/s41597-024-03120-7) | CC BY 4.0 |
+| `data/raw/cases/kaggle_daily_division_2022_2025.csv` | Daily admissions and weather by division. Used by the notebooks and to cross-check the district file | [Kaggle, brownsugar297](https://www.kaggle.com/datasets/brownsugar297/dengue-and-weather-data-bangladesh-20222025) | CC0, per its description |
+| `data/raw/weather/division_daily.csv` | Daily rain, temperature and humidity. Shown on the page only | [NASA POWER](https://power.larc.nasa.gov) | CC BY 4.0 |
+| `data/raw/geo/bgd_admin1.geojson`, `bgd_admin2.geojson` | Division and district boundaries | Bangladesh Bureau of Statistics, through [HDX](https://data.humdata.org/dataset/cod-ab-bgd) | [CC BY-IGO](https://creativecommons.org/licenses/by/3.0/igo/) |
+| `data/raw/geo/worldpop_bgd_2020_1km.tif` | Population in 2020 | [WorldPop](https://www.worldpop.org), University of Southampton | CC BY 4.0 |
+| `data/raw/geo/map_motorized_friction_2020.tif` | Road travel time | [Malaria Atlas Project](https://malariaatlas.org), Weiss et al. (2020) | CC BY 4.0 |
+| `data/raw/geo/osm_health_facilities.geojson` | Health facilities | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), through HDX | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+
+**What we changed.** `data/processed/district_forecast.json` holds our weekly totals, action lines, forecasts and scores. We added district counts up to divisions and Monday-to-Sunday weeks, and scaled a week with six reported days up to seven. `data/raw/processes/weekly_dengue_cases.csv` is the Kaggle file added up by week. `data/processed/first_version.json` holds the supply sites and scores from the first dashboard.
+
+**Not included.** The hospital bed list behind the supply sites is DGHS's, taken from a [Kaggle upload](https://www.kaggle.com/datasets/hasibur013/bangladesh-hospital-dataset) that states no licence. Only the chosen hospitals and their bed counts appear here.
+
+**If you reuse the data,** credit the original owner, not this project, and follow the licence in the table. A database made from the OpenStreetMap file must be shared under ODbL too. A map or figure only needs the credit. The authors and licensors do not endorse this project. Full credits are in [`data/raw/SOURCES.md`](data/raw/SOURCES.md).
 
 ## Other work in this repository
 
