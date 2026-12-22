@@ -31,7 +31,7 @@ Create and activate a virtual environment (reuse an existing project environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r "Cases Forecasting Experiments/requirements.txt"
+python -m pip install -r requirements.txt
 ```
 
 If activation is blocked by PowerShell policy, commands can instead be run using `.\.venv\Scripts\python.exe` directly. Ensure the notebook kernel is available:
@@ -79,9 +79,9 @@ print('Repository:', REPO_ROOT)
 print('Weekly input:', WEEKLY_CASES_PATH)
 ```
 
-This setup works when the kernel starts in the repository root or any of its descendant directories. It also makes local modules such as `dengue_data_preparation`, `dengue_features` and `dengue_validation` importable without copying them into the notebooks directory.
+This setup works when the kernel starts in the repository root or any of its descendant directories. It also makes local modules such as `dengue_data_preparation` and `dengue_validation` importable without copying them into the notebooks directory.
 
-The `src` folder that holds those modules is not in the repository yet, so notebook 02 will stop at its imports until it is added.
+The three notebooks already find their data when run from the `notebooks` folder, so this cell is only needed when the kernel starts somewhere else.
 
 ### Reading source data
 

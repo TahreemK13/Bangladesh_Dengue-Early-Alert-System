@@ -61,6 +61,7 @@ jobs:
         run: python Source/model/fit_district_alert.py
 
       - name: Send alerts
+        id: alerts
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -72,6 +73,7 @@ jobs:
         run: python Source/live/send_alerts.py ${{ vars.SEND_ALERTS == 'on' && '--send' || '' }}
 
       - name: Commit and republish
+        if: success() || steps.alerts.outcome == 'failure'   # a mail failure must not hold back new data
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

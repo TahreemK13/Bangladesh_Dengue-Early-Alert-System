@@ -175,6 +175,8 @@ def load_weekly(frame: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.Dat
         g = g.sort_values("monday").copy()
         g["thr"] = thresholds_for(g["monday"], division, rates)
         g["mean_line"] = mean_line_for(g["monday"], division, rates)
+        for h in HORIZONS:  # the line comes from the calendar, so it is known for weeks not reported yet
+            g[f"t{h}"] = thresholds_for(g["monday"] + pd.to_timedelta(7 * h, unit="D"), division, rates)
         frames.append(g)
     return pd.concat(frames, ignore_index=True), dist
 
@@ -203,13 +205,11 @@ def design(div: pd.DataFrame) -> pd.DataFrame:
         g["load"] = np.log1p(g["load"])
         for h in HORIZONS:
             fut_c = np.roll(c, -h)
-            fut_t = np.roll(thr, -h)
+            fut_t = g[f"t{h}"].to_numpy(dtype=float)
             fut_c[-h:] = np.nan
-            fut_t[-h:] = np.nan
             y = np.where(np.isfinite(fut_c) & np.isfinite(fut_t), (fut_c >= fut_t).astype(float), np.nan)
             g[f"y{h}"] = y
             g[f"c{h}"] = fut_c
-            g[f"t{h}"] = fut_t
             g[f"out_year{h}"] = (g["monday"] + pd.to_timedelta(7 * h, unit="D")).dt.year
         g["year"] = g["monday"].dt.year
         frames.append(g)
