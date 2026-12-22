@@ -36,8 +36,8 @@ Tested on 2023 to 2025 case count data, the forecast caught 15/21 onsets, typica
         </picture>
       </a>
     </td>
-    <td><a href="docs/poster.pdf"><img src="docs/poster.png" alt="The project poster, titled Four Weeks' Notice."></a></td>
-    <td><a href="docs/paper.pdf"><img src="docs/paper.png" alt="First page of the paper, Forecasting Bangladesh's Dengue Outbreaks for Early Action."></a></td>
+    <td><a href="docs/poster.pdf"><img src="docs/poster.png" alt="The project poster, titled Two Weeks' Notice."></a></td>
+    <td><a href="docs/paper.pdf"><img src="docs/paper.png" alt="First page of the paper, Two Weeks' Notice. Forecasting Bangladesh's Dengue Outbreaks for Early Action."></a></td>
   </tr>
 </table>
 
